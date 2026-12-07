@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "disable_existing_loggers": false,
+  "formatters": {
+    "standard": {
+      "format": "%(asctime)s %(levelname)s [%(name)s] %(message)s",
+      "datefmt": "%Y-%m-%d %H:%M:%S"
+    }
+  },
+  "handlers": {
+    "console": {
+      "class": "logging.StreamHandler",
+      "level": "WARNING",
+      "formatter": "standard",
+      "stream": "ext://sys.stderr"
+    },
+    "error_file": {
+      "class": "logging.handlers.RotatingFileHandler",
+      "level": "ERROR",
+      "formatter": "standard",
+      "filename": "logs/error.log",
+      "mode": "a",
+      "maxBytes": 100000,
+      "backupCount": 3,
+      "encoding": "utf-8"
+    },
+    "uvicorn_file":{
+      "class": "logging.handlers.RotatingFileHandler",
+      "level": "ERROR",
+      "formatter": "standard",
+      "filename": "logs/uvicorn.log",
+      "mode": "a",
+      "maxBytes": 100000,
+      "backupCount": 3,
+      "encoding": "utf-8"
+    }
+  },
+  "loggers": {
+    "root": {
+      "level": "WARNING",
+      "handlers": ["console", "error_file"],
+      "propagate": false
+    },
+    "uvicorn": {
+      "level": "INFO",
+      "handlers": ["console","uvicorn_file"],
+      "propagate": false
+    }
+  }
+}
