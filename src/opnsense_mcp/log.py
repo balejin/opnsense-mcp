@@ -19,3 +19,5 @@ def setup_logging():
             log_path = (config_path.parent / handler["filename"]).resolve()
             log_path.parent.mkdir(parents=True, exist_ok=True)
             handler["filename"] = str(log_path)
+
+    logging.config.dictConfig(config)

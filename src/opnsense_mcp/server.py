@@ -2,6 +2,9 @@ from mcp.server import MCPServer
 import httpx2
 import ssl
 import logging
+import csv
+import io
+from urllib.parse import quote
 
 import log
 
@@ -29,20 +32,18 @@ class Server():
         
     
     async def get_firewall_rules(self, api_key: str, secret: str):
-        """Grabs the current fire wall rules from the OPNsense API."""
+        """Return the API-managed firewall rules from the CSV export as records. This is not a complete inventory of legacy GUI rules."""
         
         url = f"{self.url}/api/firewall/filter/download_rules"
-        secrets = {"key": api_key, 
-                  "secret": secret
-                }
+        auth = (api_key, secret)
         
         try:
             async with httpx2.AsyncClient(verify=self.npm_tls) as client:
-                response = await client.get(url, json=secrets)
+                response = await client.get(url, auth=auth)
                 response.raise_for_status()
-                return response.json()
+                return list(csv.DictReader(io.StringIO(response.text)))
         except Exception:
-            logger.exception("Error occurred while fetching token")
+            logger.exception("Error occurred while fetching firewall rules")
             raise
         
 
@@ -50,38 +51,31 @@ class Server():
         """Grabs the current CAs from the OPNsense API."""
         
         url = f"{self.url}/api/trust/ca/ca_list"
-        secrets = {"key": api_key, 
-                  "secret": secret
-                }
+        auth = (api_key, secret)
         
         try:
             async with httpx2.AsyncClient(verify=self.npm_tls) as client:
-                response = await client.get(url, json=secrets)
+                response = await client.get(url, auth=auth)
                 response.raise_for_status()
                 return response.json()
         except Exception:
-            logger.exception("Error occurred while fetching token")
+            logger.exception("Error occurred while fetching CA list")
             raise
     
     
     async def get_ca_info(self, api_key: str, secret: str, ca_id: str):
-        """Grabs the information of the target CA from the OPNsense API."""
+        """Return parsed public CA certificate information for a caref from get_calist."""
         
-        url = f"{self.url}/api/trust/ca/get/"
-        secrets = {"key": api_key, 
-                  "secret": secret
-                }
-        params = {
-            "id": ca_id
-            }
+        url = f"{self.url}/api/trust/ca/ca_info/{quote(ca_id, safe='')}"
+        auth = (api_key, secret)
         
         try:
             async with httpx2.AsyncClient(verify=self.npm_tls) as client:
-                response = await client.get(url, json=secrets, params=params)
+                response = await client.get(url, auth=auth)
                 response.raise_for_status()
                 return response.json()
         except Exception:
-            logger.exception("Error occurred while fetching token")
+            logger.exception("Error occurred while fetching CA information")
             raise
         
     
