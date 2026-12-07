@@ -86,7 +86,7 @@ class Server():
         
     
     def main(self):
-        app = self.mcp.streamble_http_app(host=self.host,
+        app = self.mcp.streamable_http_app(host=self.host,
                                           transport_security=self.transport_security)
         
         return app
