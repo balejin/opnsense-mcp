@@ -6,6 +6,7 @@ dotenv.load_dotenv(dotenv_path=os.getenv(".env"))
 
 
 class SecretVars:
+    MCP_URL = os.getenv('MCP_URL')
     HOST = os.getenv('HOST')
     PORT = os.getenv('PORT')
     CAFILE = os.getenv('CAFILE')
