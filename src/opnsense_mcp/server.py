@@ -41,7 +41,7 @@ class Server():
             async with httpx2.AsyncClient(verify=self.npm_tls) as client:
                 response = await client.get(url, auth=auth)
                 response.raise_for_status()
-                return list(csv.DictReader(io.StringIO(response.text)))
+                return list(csv.DictReader(io.StringIO(response.text), delimiter=";"))
         except Exception:
             logger.exception("Error occurred while fetching firewall rules")
             raise
